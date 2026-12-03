@@ -182,6 +182,7 @@ type
 
     // zavre prejezd pri vkroceni na dany usek, odkaz na tuto metodu je posilan usekum, ktere ji pri obsazeni vyvolaji
     procedure TrackCloseCrossing(Sender: TObject; data: Integer);
+    procedure CrossingRemoveAllCloseEvents(Sender: TObject; data: Integer);
 
     procedure SetDestroyBlock(destroyBlock: Integer);
     procedure SetDestroyEndBlock(destroyEndBlock: Integer);
@@ -1623,12 +1624,16 @@ begin
 
           var crossing: TBlkCrossing := Blocks.GetBlkCrossingByID(crossingZav.crossingId);
 
+          // Zrusit zaviraci udalosti pri uvolneni zaveru openTrack - abyb doslo k zruseni udalosti napr. v pripade RC/NUZ
+          // Nezruseni zpusobi vyjimku pri budoucim staveni cesty, kdyz se obsadi closeTrack pri staveni ale pred krokem stepJcCloseCross
+          var openTrack: TBlkTrack := Blocks.GetBlkTrackOrRTByID(crossingZav.openTrack);
+          openTrack.AddChangeEvent(openTrack.eventsOnZaverReleaseOrAB, CreateChangeEventInt(Self.CrossingRemoveAllCloseEvents, i));
+
           if (Self.m_state.crossingsToClose[i]) then
           begin
             Self.LogStep('Prejezd ' + crossing.name + ' - uzaviram');
 
             // uvolnit zaver prejezdu pri zruseni zaveru (nebo nastaveni na AB zaver) referencniho useku prejezdu
-            var openTrack: TBlkTrack := Blocks.GetBlkTrackOrRTByID(crossingZav.openTrack);
             openTrack.AddChangeEvent(
               openTrack.eventsOnZaverReleaseOrAB,
               CreateChangeEventInt(TCECaller.CrossingCancelZaver, crossingZav.crossingId)
@@ -3245,6 +3250,15 @@ begin
       Self.CancelOrStop();
       AppEvents.LogException(e);
     end;
+  end;
+end;
+
+procedure TJC.CrossingRemoveAllCloseEvents(Sender: TObject; data: Integer);
+begin
+  for var blkId: Integer in Self.m_data.crossings[data].closeTracks do
+  begin
+    var track: TBlkTrack := Blocks.GetBlkTrackOrRTByID(blkId);
+    track.RemoveChangeEvent(track.eventsOnOccupy, CreateChangeEventInt(Self.TrackCloseCrossing, data));
   end;
 end;
 
