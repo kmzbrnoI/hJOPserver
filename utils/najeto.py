@@ -27,8 +27,8 @@ if __name__ == '__main__':
     start_fn, end_fn, out_fn = sys.argv[1:]
     hvs = {}
 
-    with open(start_fn, encoding='cp1250') as start_file:
-        start_reader = csv.reader(start_file, delimiter=';')
+    with open(start_fn, encoding='utf8') as start_file:
+        start_reader = csv.reader(start_file, delimiter=',')
 
         for i, line in enumerate(start_reader):
             if i == 0:
