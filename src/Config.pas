@@ -24,6 +24,7 @@ type
     _JC_DEFAULT_MAX_MOVING_TURNOUTS: Integer = 4;
     _BREAK_DEFAULT_SPEED: Integer = 40; // 40 km/h
     _BREAK_DEFAULT_DISTANCE: Integer = 50; // 50 cm
+    _SOUND_ON_OFF_DEFAULT_FUNC_NAME: string = 'zvuk';
 
   public
     autosave: Boolean;
@@ -48,6 +49,10 @@ type
       breakDistanceCm: Cardinal;
       accelTargetSpeedModelKmH: Cardinal;
       accelDistanceCm: Cardinal;
+    end;
+
+    vehicles: record
+      soundOnOffFuncName: string;
     end;
 
     procedure LoadFromFile(configFn: string; stateFn: string);
@@ -464,6 +469,8 @@ begin
     vehicleDynamics.accelTargetSpeedModelKmH := iniConfig.ReadInteger('vehicleDynamics', 'accelTargetSpeedModelKmH', _BREAK_DEFAULT_SPEED);
     vehicleDynamics.accelDistanceCm := iniConfig.ReadInteger('vehicleDynamics', 'accelDistanceCm', _BREAK_DEFAULT_DISTANCE);
 
+    vehicles.soundOnOffFuncName := iniConfig.ReadString('vehicles', 'soundOnOffFuncName', _SOUND_ON_OFF_DEFAULT_FUNC_NAME);
+
     Log('Globální konfigurace načtena', TLogLevel.llInfo, lsData);
   finally
     iniConfig.Free();
@@ -509,6 +516,8 @@ begin
     iniConfig.WriteInteger('vehicleDynamics', 'breakDistanceCm', vehicleDynamics.breakDistanceCm);
     iniConfig.WriteInteger('vehicleDynamics', 'accelTargetSpeedModelKmH', vehicleDynamics.accelTargetSpeedModelKmH);
     iniConfig.WriteInteger('vehicleDynamics', 'accelDistanceCm', vehicleDynamics.accelDistanceCm);
+
+    iniConfig.WriteString('vehicles', 'soundOnOffFuncName', vehicles.soundOnOffFuncName);
   finally
     iniConfig.UpdateFile();
     iniConfig.Free();

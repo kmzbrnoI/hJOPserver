@@ -1161,7 +1161,7 @@ end;
 function TRV.CanPlayHouk(sound: string): Boolean;
 begin
   Result := ((Self.state.regulators.Count = 0) and (not Self.stolen) and
-    ((not Self.funcDict.ContainsKey(_SOUND_FUNC)) or (Self.state.functions[Self.funcDict[_SOUND_FUNC]])) and
+    ((not Self.funcDict.ContainsKey(GlobalConfig.vehicles.soundOnOffFuncName)) or (Self.state.functions[Self.funcDict[GlobalConfig.vehicles.soundOnOffFuncName]])) and
     (Self.funcDict.ContainsKey(sound)));
 end;
 

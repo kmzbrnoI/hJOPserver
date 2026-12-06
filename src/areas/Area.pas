@@ -2020,7 +2020,7 @@ begin
       if ((subItem = 'ZVUK>') or (subItem = 'ZVUK<')) then
       begin
         PanelServer.SendInfoMsg(Sender, 'Nastavuji funkce...');
-        trakce.LoksSetFunc(_SOUND_FUNC, (subItem = 'ZVUK>'), TTrakce.callback(Self.DkRvFuncsSetOk, Sender),
+        trakce.LoksSetFunc(GlobalConfig.vehicles.soundOnOffFuncName, (subItem = 'ZVUK>'), TTrakce.callback(Self.DkRvFuncsSetOk, Sender),
           TTrakce.callback(Self.DkRvFuncsSetErr, Sender));
       end else if (subItem = 'ZVUK ztlum') then
       begin
@@ -2059,11 +2059,11 @@ var
 begin
   menustr := '-,';
 
-  if (not RVDb.AllAcquiredRVsHaveActiveFunc(_SOUND_FUNC)) then
+  if (not RVDb.AllAcquiredRVsHaveActiveFunc(GlobalConfig.vehicles.soundOnOffFuncName)) then
     menustr := menustr + 'ZVUK>,';
-  if (RVDb.AnyAcquiredRVHasActiveFunc(_SOUND_FUNC)) then
+  if (RVDb.AnyAcquiredRVHasActiveFunc(GlobalConfig.vehicles.soundOnOffFuncName)) then
     menustr := menustr + 'ZVUK<,ZVUK ztlum,';
-  if (RVDb.AnyRvToRestoreFunc(_SOUND_FUNC)) then
+  if (RVDb.AnyRvToRestoreFunc(GlobalConfig.vehicles.soundOnOffFuncName)) then
     menustr := menustr + 'ZVUK obnov,';
 
   if (menustr = '-,') then

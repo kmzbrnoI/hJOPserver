@@ -19,7 +19,6 @@ uses
 const
   // max speed step for speed table
   _MAX_STEP = 28;
-  _SOUND_FUNC: string = 'zvuk';
 
   _DEFAULT_SPEED_TABLE: array [0 .. _MAX_STEP] of Cardinal = (
     0,
@@ -173,7 +172,7 @@ var
 implementation
 
 uses fMain, RCSc, fRegulator, TrainDb, GetSystems, TRVDatabase, DataRV,
-  BlockDb, RegulatorTCP, TCPServerPanel, appEv, version;
+  BlockDb, RegulatorTCP, TCPServerPanel, appEv, version, Config;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
@@ -538,8 +537,8 @@ begin
   end;
 
   while ((cb^.addr < _MAX_ADDR) and ((RVDb[cb^.addr] = nil) or (not RVDb[cb^.addr].acquired) or
-    (not RVDb[cb^.addr].funcDict.ContainsKey(_SOUND_FUNC)) or
-    (RVDb[cb^.addr].slotFunctions[RVDb[cb^.addr].funcDict[_SOUND_FUNC]] = false))) do
+    (not RVDb[cb^.addr].funcDict.ContainsKey(GlobalConfig.vehicles.soundOnOffFuncName)) or
+    (RVDb[cb^.addr].slotFunctions[RVDb[cb^.addr].funcDict[GlobalConfig.vehicles.soundOnOffFuncName]] = false))) do
     Inc(cb^.addr);
 
   if (cb^.addr = _MAX_ADDR) then
@@ -550,9 +549,9 @@ begin
   end;
 
   try
-    RVDb[cb^.addr].SetSingleFunc(RVDb[cb^.addr].funcDict[_SOUND_FUNC], false,
+    RVDb[cb^.addr].SetSingleFunc(RVDb[cb^.addr].funcDict[GlobalConfig.vehicles.soundOnOffFuncName], false,
       TTrakce.callback(Self.TurnedOffSound, Data), TTrakce.callback(Self.TurnedOffSound, Data));
-    RVDb[cb^.addr].state.functions[RVDb[cb^.addr].funcDict[_SOUND_FUNC]] := true;
+    RVDb[cb^.addr].state.functions[RVDb[cb^.addr].funcDict[GlobalConfig.vehicles.soundOnOffFuncName]] := true;
   except
     Self.CallCb(cb^.callback_err);
     FreeMem(Data);
@@ -583,9 +582,9 @@ begin
   end;
 
   while ((cb^.addr < _MAX_ADDR) and ((RVDb[cb^.addr] = nil) or (not RVDb[cb^.addr].acquired) or
-    (not RVDb[cb^.addr].funcDict.ContainsKey(_SOUND_FUNC)) or
-    (RVDb[cb^.addr].slotFunctions[RVDb[cb^.addr].funcDict[_SOUND_FUNC]] = true) or
-    (RVDb[cb^.addr].stateFunctions[RVDb[cb^.addr].funcDict[_SOUND_FUNC]] = false))) do
+    (not RVDb[cb^.addr].funcDict.ContainsKey(GlobalConfig.vehicles.soundOnOffFuncName)) or
+    (RVDb[cb^.addr].slotFunctions[RVDb[cb^.addr].funcDict[GlobalConfig.vehicles.soundOnOffFuncName]] = true) or
+    (RVDb[cb^.addr].stateFunctions[RVDb[cb^.addr].funcDict[GlobalConfig.vehicles.soundOnOffFuncName]] = false))) do
     Inc(cb^.addr);
 
   if (cb^.addr = _MAX_ADDR) then
@@ -596,7 +595,7 @@ begin
   end;
 
   try
-    RVDb[cb^.addr].SetSingleFunc(RVDb[cb^.addr].funcDict[_SOUND_FUNC], true, TTrakce.callback(Self.RestoredSound, Data),
+    RVDb[cb^.addr].SetSingleFunc(RVDb[cb^.addr].funcDict[GlobalConfig.vehicles.soundOnOffFuncName], true, TTrakce.callback(Self.RestoredSound, Data),
       TTrakce.callback(Self.RestoredSound, Data));
   except
     Self.CallCb(cb^.callback_err);
