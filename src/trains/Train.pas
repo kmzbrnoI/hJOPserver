@@ -136,8 +136,8 @@ type
      procedure DisableSpeedOverride();
      function IsSpeedOverride(): Boolean;
 
-     procedure ToggleFunc(desc: string);
-     procedure SetFuncState(desc: string; state: Boolean);
+     procedure ToggleFunc(desc: string; soundOnOnly: Boolean);
+     procedure SetFuncState(desc: string; state: Boolean; soundOnOnly: Boolean);
 
      procedure AddOrUpdatePOdj(usekid: Integer; var podj: TPOdj); overload;
      procedure AddOrUpdatePOdj(usek: TBlk; var podj: TPOdj); overload;
@@ -1013,29 +1013,29 @@ end;
 
 ////////////////////////////////////////////////////////////////////////////////
 
-procedure TTrain.ToggleFunc(desc: string);
+procedure TTrain.ToggleFunc(desc: string; soundOnOnly: Boolean);
 begin
-  Self.Log('Aktivuji funkci ' + desc, llInfo);
+  Self.Log('Požadavek na krátkodobou aktivaci funkce ' + desc, llInfo);
 
   for var addr: Integer in Self.vehicles do
   begin
     var vehicle := RVDb[addr];
-    if (vehicle.CanPlayFunc(desc)) then
+    if (vehicle.CanChangeFunc(desc, soundOnOnly)) then
       trakce.LokFuncToggle(Self, vehicle, vehicle.funcDict[desc]);
   end;
 end;
 
-procedure TTrain.SetFuncState(desc: string; state: Boolean);
+procedure TTrain.SetFuncState(desc: string; state: Boolean; soundOnOnly: Boolean);
 begin
   if (state) then
-    Self.Log('Aktivuji funkci ' + desc, llInfo)
+    Self.Log('Požadavek na aktivaci funkce ' + desc, llInfo)
   else
-    Self.Log('Deaktivuji funkci ' + desc, llInfo);
+    Self.Log('Požadavek na deaktivaci funkce ' + desc, llInfo);
 
   for var addr: Integer in Self.vehicles do
   begin
     var vehicle := RVDb[addr];
-    if (vehicle.CanPlayFunc(desc)) then
+    if (vehicle.CanChangeFunc(desc, soundOnOnly)) then
       vehicle.SetSingleFunc(vehicle.funcDict[desc], state, TTrakce.Callback(), TTrakce.Callback(), Self);
   end;
 end;

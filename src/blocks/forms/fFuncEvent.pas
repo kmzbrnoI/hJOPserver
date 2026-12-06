@@ -18,6 +18,7 @@ type
     Label2: TLabel;
     P_Ev: TPanel;
     CB_Func: TComboBox;
+    CHB_ActiveSoundOnly: TCheckBox;
   private
     frrEv: TF_RREv;
 
@@ -62,6 +63,7 @@ begin
   Self.FillFuncs();
   Self.CB_Func.Text := ev.funcName;
   Self.CB_Action.ItemIndex := Integer(ev.funcType);
+  Self.CHB_ActiveSoundOnly.Checked := ev.soundOnly;
   Self.frrEv.FillFromRR(ev.event, parentTrack);
 end;
 
@@ -70,6 +72,7 @@ begin
   Self.FillFuncs();
   Self.CB_Func.Text := '';
   Self.CB_Action.ItemIndex := 0;
+  Self.CHB_ActiveSoundOnly.Checked := True;
   Self.frrEv.ShowEmpty();
 end;
 
@@ -91,7 +94,7 @@ end;
 
 function TF_FuncEvent.GetFuncEvent(): TFuncEvent;
 begin
-  Result := TFuncEvent.Create(Self.frrEv.GetRREv(), Self.CB_Func.Text, TFuncType(Self.CB_Action.ItemIndex));
+  Result := TFuncEvent.Create(Self.frrEv.GetRREv(), Self.CB_Func.Text, TFuncType(Self.CB_Action.ItemIndex), Self.CHB_ActiveSoundOnly.Checked);
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////

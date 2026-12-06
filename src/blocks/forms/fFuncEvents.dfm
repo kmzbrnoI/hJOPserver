@@ -4,7 +4,7 @@ object F_FuncEvents: TF_FuncEvents
   Align = alClient
   BorderStyle = bsNone
   Caption = 'Houkac'#237' ud'#225'losti bloku XY'
-  ClientHeight = 297
+  ClientHeight = 310
   ClientWidth = 170
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -16,8 +16,9 @@ object F_FuncEvents: TF_FuncEvents
   object PC_Events: TPageControl
     Left = 0
     Top = 0
-    Width = 169
-    Height = 297
+    Width = 170
+    Height = 310
+    Align = alClient
     OwnerDraw = True
     TabOrder = 0
     OnDragDrop = PC_EventsDragDrop
@@ -27,6 +28,8 @@ object F_FuncEvents: TF_FuncEvents
     OnMouseLeave = PC_EventsMouseLeave
     OnMouseMove = PC_EventsMouseMove
     OnMouseUp = PC_EventsMouseUp
+    ExplicitWidth = 169
+    ExplicitHeight = 297
   end
   object BB_Add: TBitBtn
     Left = 148

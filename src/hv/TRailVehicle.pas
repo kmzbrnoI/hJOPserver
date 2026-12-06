@@ -228,7 +228,7 @@ type
     procedure RemoveToken(token: string);
     procedure UpdateTokenTimeout(); // aktualizace vyprseni platnosti tokenu, melo by byt volano periodicky
 
-    function CanPlayFunc(sound: string): Boolean; // vraci true pokud je povoleno prehravani zvuku
+    function CanChangeFunc(sound: string; soundOnOnly: Boolean): Boolean; // vraci true pokud je povoleno prehravani zvuku
     procedure CheckRelease();
     procedure RecordUseNow();
     function NiceName(): string;
@@ -1158,10 +1158,10 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function TRV.CanPlayFunc(sound: string): Boolean;
+function TRV.CanChangeFunc(sound: string; soundOnOnly: Boolean): Boolean;
 begin
   Result := ((Self.state.regulators.Count = 0) and (not Self.stolen) and
-    ((not Self.funcDict.ContainsKey(GlobalConfig.vehicles.soundOnOffFuncName)) or (Self.state.functions[Self.funcDict[GlobalConfig.vehicles.soundOnOffFuncName]])) and
+    ((not soundOnOnly) or (not Self.funcDict.ContainsKey(GlobalConfig.vehicles.soundOnOffFuncName)) or (Self.state.functions[Self.funcDict[GlobalConfig.vehicles.soundOnOffFuncName]])) and
     (Self.funcDict.ContainsKey(sound)));
 end;
 

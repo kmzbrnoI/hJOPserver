@@ -584,7 +584,7 @@ begin
           if (now >= Self.rtState.stopRunTime - EncodeTime(0, 0, 4, 0)) then
           begin
             Self.m_rtState.stopSoundStep := 1;
-            Self.train.ToggleFunc('trubka vlakvedoucího');
+            Self.train.ToggleFunc('trubka vlakvedoucího', True);
           end;
         end;
 
@@ -593,7 +593,7 @@ begin
           if (now >= Self.rtState.stopRunTime - EncodeTime(0, 0, 2, 0)) then
           begin
             Self.m_rtState.stopSoundStep := 2;
-            Self.train.ToggleFunc('zavření dveří');
+            Self.train.ToggleFunc('zavření dveří', True);
           end;
         end;
     end;
@@ -601,7 +601,7 @@ begin
     // cekam na timeout na rozjeti vlaku
     if (now > Self.rtState.stopRunTime) then
     begin
-      Self.train.ToggleFunc('houkačka krátká');
+      Self.train.ToggleFunc('houkačka krátká', True);
       Self.StopRunTrain();
     end;
   end;

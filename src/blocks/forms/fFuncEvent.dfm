@@ -4,7 +4,7 @@ object F_FuncEvent: TF_FuncEvent
   Align = alClient
   BorderStyle = bsNone
   Caption = 'F_FuncEvent'
-  ClientHeight = 271
+  ClientHeight = 298
   ClientWidth = 161
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -42,12 +42,13 @@ object F_FuncEvent: TF_FuncEvent
   end
   object P_Ev: TPanel
     Left = 0
-    Top = 107
+    Top = 134
     Width = 161
     Height = 164
     Align = alBottom
     BevelOuter = bvNone
     TabOrder = 1
+    ExplicitTop = 107
   end
   object CB_Func: TComboBox
     Left = 8
@@ -55,5 +56,13 @@ object F_FuncEvent: TF_FuncEvent
     Width = 145
     Height = 21
     TabOrder = 2
+  end
+  object CHB_ActiveSoundOnly: TCheckBox
+    Left = 8
+    Top = 102
+    Width = 145
+    Height = 17
+    Caption = 'Pouze p'#345'i aktivn'#237'm zvuku'
+    TabOrder = 3
   end
 end

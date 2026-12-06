@@ -3,7 +3,7 @@ object F_FuncEventsTrack: TF_FuncEventsTrack
   Top = 0
   BorderStyle = bsToolWindow
   Caption = 'Funk'#269'n'#237' ud'#225'losti '#250'seku'
-  ClientHeight = 369
+  ClientHeight = 384
   ClientWidth = 377
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -29,7 +29,7 @@ object F_FuncEventsTrack: TF_FuncEventsTrack
   end
   object B_Apply: TButton
     Left = 294
-    Top = 336
+    Top = 351
     Width = 75
     Height = 25
     Caption = 'Pou'#382#237't'
@@ -39,7 +39,7 @@ object F_FuncEventsTrack: TF_FuncEventsTrack
   end
   object B_Storno: TButton
     Left = 213
-    Top = 336
+    Top = 351
     Width = 75
     Height = 25
     Caption = 'Storno'
@@ -50,7 +50,7 @@ object F_FuncEventsTrack: TF_FuncEventsTrack
     Left = 8
     Top = 27
     Width = 172
-    Height = 302
+    Height = 310
     BevelOuter = bvNone
     TabOrder = 0
   end
@@ -58,7 +58,7 @@ object F_FuncEventsTrack: TF_FuncEventsTrack
     Left = 197
     Top = 27
     Width = 172
-    Height = 302
+    Height = 310
     BevelOuter = bvNone
     TabOrder = 1
   end
