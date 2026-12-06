@@ -27,7 +27,7 @@ type
   private
     blk: TBlkTrack;
     formL: TF_FuncEvents;
-    Forms: TF_FuncEvents;
+    formS: TF_FuncEvents;
 
   public
 
@@ -116,7 +116,7 @@ begin
   begin
     var s: TBlkTrackSettings := Self.blk.GetSettings();
     s.funcEventsL := formL.GetFuncEventsList();
-    s.funcEventsL := formS.GetFuncEventsList();
+    s.funcEventsS := formS.GetFuncEventsList();
     Self.blk.SetSettings(s); // destructors of the old data should be called manually
   end;
 
