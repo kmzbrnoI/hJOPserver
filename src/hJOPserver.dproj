@@ -316,18 +316,18 @@
         <DCCReference Include="rcs\api\RCSIFace.pas"/>
         <DCCReference Include="rcs\api\RCSErrors.pas"/>
         <DCCReference Include="rrEvent.pas"/>
-        <DCCReference Include="houkEvent.pas"/>
+        <DCCReference Include="funcEvent.pas"/>
         <DCCReference Include="forms\frrEv.pas">
             <Form>F_RREv</Form>
         </DCCReference>
-        <DCCReference Include="blocks\forms\fhoukEv.pas">
-            <Form>F_HoukEv</Form>
+        <DCCReference Include="blocks\forms\fFuncEvent.pas">
+            <Form>F_FuncEvent</Form>
         </DCCReference>
-        <DCCReference Include="blocks\forms\fHoukEvs.pas">
-            <Form>F_HoukEvs</Form>
+        <DCCReference Include="blocks\forms\fFuncEvents.pas">
+            <Form>F_FuncEvents</Form>
         </DCCReference>
-        <DCCReference Include="blocks\forms\fHoukEvsUsek.pas">
-            <Form>F_HoukEvsUsek</Form>
+        <DCCReference Include="blocks\forms\fFuncEventsTrack.pas">
+            <Form>F_FuncEventsTrack</Form>
         </DCCReference>
         <DCCReference Include="announcement\announcement.pas"/>
         <DCCReference Include="announcement\announcementHelper.pas"/>

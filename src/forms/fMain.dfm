@@ -3495,7 +3495,7 @@ object F_Main: TF_Main
     Margins.Top = 2
     Margins.Right = 2
     Margins.Bottom = 2
-    ActivePage = TS_Technologie
+    ActivePage = TS_Config
     Align = alClient
     MultiLine = True
     TabOrder = 2
@@ -9555,9 +9555,9 @@ object F_Main: TF_Main
       Caption = 'Stav'
       OnClick = MI_Block_StateClick
     end
-    object MI_Block_Houk: TMenuItem
-      Caption = 'Houkac'#237' ud'#225'losti'
-      OnClick = MI_Block_HoukClick
+    object MI_Block_FuncEvents: TMenuItem
+      Caption = 'Funk'#269'n'#237' ud'#225'losti'
+      OnClick = MI_Block_FuncEventsClick
     end
   end
   object PM_Clients: TPopupMenu

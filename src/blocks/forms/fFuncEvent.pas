@@ -1,18 +1,18 @@
-unit fhoukEv;
+unit fFuncEvent;
 
 {
-  TF_HoukEv je okno, ktere umoznuje definovat jednu houkaci udalost ve smyslu
-  tridy THoukEv.
+  TF_FuncEvent je okno, ktere umoznuje definovat jednu funkcni udalost ve smyslu
+  tridy TFuncEvent.
 }
 
 interface
 
 uses
   Windows, SysUtils, Variants, Classes, Graphics, Controls, Forms, BlockTrack,
-  Dialogs, StdCtrls, houkEvent, frrEv, ExtCtrls, Generics.Collections;
+  Dialogs, StdCtrls, funcEvent, frrEv, ExtCtrls, Generics.Collections;
 
 type
-  TF_HoukEv = class(TForm)
+  TF_FuncEvent = class(TForm)
     Label1: TLabel;
     CB_Action: TComboBox;
     Label2: TLabel;
@@ -27,9 +27,9 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy(); override;
 
-    procedure FillFromHouk(ev: THoukEv; parentTrack: TBlkTrack);
+    procedure FillFromFuncEvent(ev: TFuncEvent; parentTrack: TBlkTrack);
     procedure ShowEmpty();
-    function GetHoukEv(): THoukEv;
+    function GetFuncEvent(): TFuncEvent;
     function InputValid(): Boolean;
 
   end;
@@ -41,7 +41,7 @@ uses FunkceVyznam, TRailVehicle;
 {$R *.dfm}
 /// /////////////////////////////////////////////////////////////////////////////
 
-constructor TF_HoukEv.Create(AOwner: TComponent);
+constructor TF_FuncEvent.Create(AOwner: TComponent);
 begin
   inherited;
   Self.frrEv := TF_RREv.Create(nil);
@@ -49,7 +49,7 @@ begin
   Self.frrEv.Show();
 end;
 
-destructor TF_HoukEv.Destroy();
+destructor TF_FuncEvent.Destroy();
 begin
   Self.frrEv.Free();
   inherited;
@@ -57,15 +57,15 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TF_HoukEv.FillFromHouk(ev: THoukEv; parentTrack: TBlkTrack);
+procedure TF_FuncEvent.FillFromFuncEvent(ev: TFuncEvent; parentTrack: TBlkTrack);
 begin
   Self.FillFuncs();
-  Self.CB_Func.Text := ev.sound;
+  Self.CB_Func.Text := ev.funcName;
   Self.CB_Action.ItemIndex := Integer(ev.funcType);
   Self.frrEv.FillFromRR(ev.event, parentTrack);
 end;
 
-procedure TF_HoukEv.ShowEmpty();
+procedure TF_FuncEvent.ShowEmpty();
 begin
   Self.FillFuncs();
   Self.CB_Func.Text := '';
@@ -75,7 +75,7 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TF_HoukEv.FillFuncs();
+procedure TF_FuncEvent.FillFuncs();
 begin
   Self.CB_Func.Clear();
   var all: TList<TPair<string, TRVFuncType>> := FuncNames.All();
@@ -89,14 +89,14 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function TF_HoukEv.GetHoukEv(): THoukEv;
+function TF_FuncEvent.GetFuncEvent(): TFuncEvent;
 begin
-  Result := THoukEv.Create(Self.frrEv.GetRREv(), Self.CB_Func.Text, THoukFuncType(Self.CB_Action.ItemIndex));
+  Result := TFuncEvent.Create(Self.frrEv.GetRREv(), Self.CB_Func.Text, TFuncType(Self.CB_Action.ItemIndex));
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function TF_HoukEv.InputValid(): Boolean;
+function TF_FuncEvent.InputValid(): Boolean;
 begin
   Result := Self.frrEv.InputValid() and (Self.CB_Action.ItemIndex > -1);
 end;

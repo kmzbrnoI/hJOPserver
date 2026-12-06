@@ -113,11 +113,11 @@ uses
   RCSIFace in 'rcs\api\RCSIFace.pas',
   RCSErrors in 'rcs\api\RCSErrors.pas',
   rrEvent in 'rrEvent.pas',
-  houkEvent in 'houkEvent.pas',
+  funcEvent in 'funcEvent.pas',
   frrEv in 'forms\frrEv.pas' {F_RREv},
-  fhoukEv in 'blocks\forms\fhoukEv.pas' {F_HoukEv},
-  fHoukEvs in 'blocks\forms\fHoukEvs.pas' {F_HoukEvs},
-  fHoukEvsUsek in 'blocks\forms\fHoukEvsUsek.pas' {F_HoukEvsUsek},
+  fFuncEvent in 'blocks\forms\fFuncEvent.pas' {F_FuncEvent},
+  fFuncEvents in 'blocks\forms\fFuncEvents.pas' {F_FuncEvents},
+  fFuncEventsTrack in 'blocks\forms\fFuncEventsTrack.pas' {F_FuncEventsTrack},
   announcement in 'announcement\announcement.pas',
   announcementHelper in 'announcement\announcementHelper.pas',
   changeEvent in 'changeEvent.pas',
@@ -205,7 +205,7 @@ uses
   Application.CreateForm(TF_MJCEdit, F_MJCEdit);
   Application.CreateForm(TF_FuncsSet, F_FuncsSet);
   Application.CreateForm(TF_BlkRTStopEvent, F_BlkRTStopEvent);
-  Application.CreateForm(TF_HoukEvsUsek, F_HoukEvsUsek);
+  Application.CreateForm(TF_FuncEventsTrack, F_FuncEventsTrack);
   Application.CreateForm(TF_JCEdit, F_JCEdit);
   Application.CreateForm(TF_RychlostiEdit, F_RychlostiEdit);
   Application.CreateForm(TF_BlkTrack, F_BlkTrack);

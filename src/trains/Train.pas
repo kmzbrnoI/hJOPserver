@@ -136,8 +136,8 @@ type
      procedure DisableSpeedOverride();
      function IsSpeedOverride(): Boolean;
 
-     procedure ToggleHouk(desc: string);
-     procedure SetHoukState(desc: string; state: Boolean);
+     procedure ToggleFunc(desc: string);
+     procedure SetFuncState(desc: string; state: Boolean);
 
      procedure AddOrUpdatePOdj(usekid: Integer; var podj: TPOdj); overload;
      procedure AddOrUpdatePOdj(usek: TBlk; var podj: TPOdj); overload;
@@ -1013,19 +1013,19 @@ end;
 
 ////////////////////////////////////////////////////////////////////////////////
 
-procedure TTrain.ToggleHouk(desc: string);
+procedure TTrain.ToggleFunc(desc: string);
 begin
-  Self.Log('Aktivuji houkání ' + desc, llInfo);
+  Self.Log('Aktivuji funkci ' + desc, llInfo);
 
   for var addr: Integer in Self.vehicles do
   begin
     var vehicle := RVDb[addr];
-    if (vehicle.CanPlayHouk(desc)) then
+    if (vehicle.CanPlayFunc(desc)) then
       trakce.LokFuncToggle(Self, vehicle, vehicle.funcDict[desc]);
   end;
 end;
 
-procedure TTrain.SetHoukState(desc: string; state: Boolean);
+procedure TTrain.SetFuncState(desc: string; state: Boolean);
 begin
   if (state) then
     Self.Log('Aktivuji funkci ' + desc, llInfo)
@@ -1035,7 +1035,7 @@ begin
   for var addr: Integer in Self.vehicles do
   begin
     var vehicle := RVDb[addr];
-    if (vehicle.CanPlayHouk(desc)) then
+    if (vehicle.CanPlayFunc(desc)) then
       vehicle.SetSingleFunc(vehicle.funcDict[desc], state, TTrakce.Callback(), TTrakce.Callback(), Self);
   end;
 end;
@@ -1043,21 +1043,19 @@ end;
 ////////////////////////////////////////////////////////////////////////////////
 
 procedure TTrain.CheckAnnouncement(signal: TObject);
-var msignal: TBlkSignal;
-    area: TArea;
-    annPlay: TAnnToPlay;
 begin
   if ((not Self.announcement) or (Self.announcementPlayed) or (self.areaFrom = nil) or
       (self.areaTo = nil) or (Self.typ = '')) then Exit();
 
-  msignal := TBlkSignal(signal);
+  var msignal: TBlkSignal := TBlkSignal(signal);
   if (msignal.areas.Count < 1) then
     Exit();
-  area := msignal.areas[0];
+  var area: TArea := msignal.areas[0];
 
   if ((not Assigned(area.announcement)) or (not area.announcement.available)) then
     Exit();
 
+  var annPlay: TAnnToPlay;
   try
     annPlay := announcementHelper.CanPlayArrival(self, area);
   except

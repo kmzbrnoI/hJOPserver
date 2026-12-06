@@ -1,7 +1,7 @@
-unit houkEvent;
+unit funcEvent;
 
 {
-  Trida THoukEv reprezentuje jednu houkaci udalost.
+  Trida TFuncEvent reprezentuje jednu funkcni udalost.
 
   Definicni string:
   "udalost;typ_funkce;zvuk;"
@@ -12,17 +12,18 @@ interface
 uses rrEvent, Classes, SysUtils, ExtCtrls;
 
 type
-  THoukFuncType = (hftNothihg = 0, // udalost nema zadny efekt, je jen prerekvizitou pro dalsi udalost
+  TFuncType = (
+    hftNothihg = 0, // udalost nema zadny efekt, je jen prerekvizitou pro dalsi udalost
     hftToggle = 1, // udalost vypne a zapne urcity zvuk
     hftOn = 2, // udalost zapne zvuk a necha jej zaply
     hftOff = 3 // udelat vypne zvuk a necha jej vyply
-    );
+  );
 
-  THoukEv = class
+  TFuncEvent = class
   private
     m_event: TRREv;
-    m_sound: string;
-    m_funcType: THoukFuncType;
+    m_funcName: string;
+    m_funcType: TFuncType;
 
     procedure LoadFromDefString(data: string);
     function IsEnabled(): Boolean;
@@ -32,7 +33,7 @@ type
   public
 
     constructor Create(data: string); overload;
-    constructor Create(event: TRREv; sound: string; funcType: THoukFuncType); overload;
+    constructor Create(event: TRREv; funaName: string; funcType: TFuncType); overload;
     destructor Destroy(); override;
 
     function GetDefString(): string;
@@ -42,8 +43,8 @@ type
     function CheckTriggerred(Sender: TObject): Boolean; // returns true when event triggerred
 
     property enabled: Boolean read IsEnabled;
-    property sound: string read m_sound;
-    property funcType: THoukFuncType read m_funcType;
+    property funcName: string read m_funcName;
+    property funcType: TFuncType read m_funcType;
     property event: TRREv read m_event;
 
   end;
@@ -55,7 +56,7 @@ uses ownStrUtils, TrakceC, train, BlockTrack, TrainDb, fMain,
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-constructor THoukEv.Create(data: string);
+constructor TFuncEvent.Create(data: string);
 begin
   inherited Create();
 
@@ -68,16 +69,16 @@ begin
   end;
 end;
 
-constructor THoukEv.Create(event: TRREv; sound: string; funcType: THoukFuncType);
+constructor TFuncEvent.Create(event: TRREv; funaName: string; funcType: TFuncType);
 begin
   inherited Create();
 
   Self.m_event := event;
-  Self.m_sound := sound;
+  Self.m_funcName := funaName;
   Self.m_funcType := funcType;
 end;
 
-destructor THoukEv.Destroy();
+destructor TFuncEvent.Destroy();
 begin
   Self.m_event.Free();
   inherited;
@@ -85,7 +86,7 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure THoukEv.LoadFromDefString(data: string);
+procedure TFuncEvent.LoadFromDefString(data: string);
 var str: TStrings;
 begin
   str := TStringList.Create();
@@ -94,14 +95,10 @@ begin
     ExtractStringsEx([';', ','], [], data, str);
 
     m_event := TRREv.Create(false, str[0]);
-
-    if (str.Count > 2) then
-      m_sound := str[2]
-    else
-      m_sound := '';
+    m_funcName := if (str.Count > 2) then str[2] else '';
 
     try
-      m_funcType := THoukFuncType(StrToInt(str[1]));
+      m_funcType := TFuncType(StrToInt(str[1]));
     except
       m_funcType := hftToggle;
     end;
@@ -111,26 +108,26 @@ begin
   end;
 end;
 
-function THoukEv.GetDefString(): string;
+function TFuncEvent.GetDefString(): string;
 begin
-  Result := '{' + Self.m_event.GetDefStr() + '},' + IntToStr(Integer(Self.m_funcType)) + ',' + Self.m_sound;
+  Result := '{' + Self.m_event.GetDefStr() + '},' + IntToStr(Integer(Self.m_funcType)) + ',' + Self.m_funcName;
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure THoukEv.Register(traini: Cardinal);
+procedure TFuncEvent.Register(traini: Cardinal);
 begin
   m_event.Register(traini);
 end;
 
-procedure THoukEv.Unregister();
+procedure TFuncEvent.Unregister();
 begin
   m_event.Unregister();
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function THoukEv.CheckTriggerred(Sender: TObject): Boolean;
+function TFuncEvent.CheckTriggerred(Sender: TObject): Boolean;
 begin
   if (Self.m_event.IsTriggerred(Sender, false)) then
   begin
@@ -145,22 +142,22 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function THoukEv.IsEnabled(): Boolean;
+function TFuncEvent.IsEnabled(): Boolean;
 begin
   Result := Self.m_event.enabled;
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure THoukEv.FireEvent(train: TObject);
+procedure TFuncEvent.FireEvent(train: TObject);
 begin
   case (Self.m_funcType) of
     hftToggle:
-      TTrain(train).ToggleHouk(Self.m_sound);
+      TTrain(train).ToggleFunc(Self.m_funcName);
     hftOn:
-      TTrain(train).SetHoukState(Self.m_sound, true);
+      TTrain(train).SetFuncState(Self.m_funcName, true);
     hftOff:
-      TTrain(train).SetHoukState(Self.m_sound, false);
+      TTrain(train).SetFuncState(Self.m_funcName, false);
   end;
 end;
 

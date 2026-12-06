@@ -1,9 +1,9 @@
-object F_HoukEv: TF_HoukEv
+object F_FuncEvent: TF_FuncEvent
   Left = 0
   Top = 0
   Align = alClient
   BorderStyle = bsNone
-  Caption = 'F_HoukEv'
+  Caption = 'F_FuncEvent'
   ClientHeight = 271
   ClientWidth = 161
   Color = clBtnFace

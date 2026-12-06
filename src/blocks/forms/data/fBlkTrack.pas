@@ -317,8 +317,8 @@ begin
     settings.boosterId := Boosters.sorted[Self.CB_Booster.ItemIndex].id;
     settings.jcReleaseZaver := ownConvert.SecTenthsToTime(Self.NB_TimeJCZav.Text);
 
-    settings.houkEvL := Self.block.GetSettings().houkEvL;
-    settings.houkEvS := Self.block.GetSettings().houkEvS;
+    settings.funcEventsL := Self.block.GetSettings().funcEventsL;
+    settings.funcEventsS := Self.block.GetSettings().funcEventsS;
 
     settings.maxTrains := Self.SE_Max_Trains.Value;
 

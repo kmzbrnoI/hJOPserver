@@ -584,7 +584,7 @@ begin
           if (now >= Self.rtState.stopRunTime - EncodeTime(0, 0, 4, 0)) then
           begin
             Self.m_rtState.stopSoundStep := 1;
-            Self.train.ToggleHouk('trubka vlakvedoucího');
+            Self.train.ToggleFunc('trubka vlakvedoucího');
           end;
         end;
 
@@ -593,7 +593,7 @@ begin
           if (now >= Self.rtState.stopRunTime - EncodeTime(0, 0, 2, 0)) then
           begin
             Self.m_rtState.stopSoundStep := 2;
-            Self.train.ToggleHouk('zavření dveří');
+            Self.train.ToggleFunc('zavření dveří');
           end;
         end;
     end;
@@ -601,7 +601,7 @@ begin
     // cekam na timeout na rozjeti vlaku
     if (now > Self.rtState.stopRunTime) then
     begin
-      Self.train.ToggleHouk('houkačka krátká');
+      Self.train.ToggleFunc('houkačka krátká');
       Self.StopRunTrain();
     end;
   end;
@@ -1002,9 +1002,9 @@ begin
       if (Self.prevRT.train.front = Self.prevRT) then
       begin
         Self.prevRT.train.front := Self;
-        Self.AddTrainL(Self.prevRT.trainI); // must be after setting front! must be before setting houkEvEnabled = true!
+        Self.AddTrainL(Self.prevRT.trainI); // must be after setting front! must be before setting funcEventsEnabled = true!
         Self.slowingReady := true;
-        Self.houkEvEnabled := true;
+        Self.funcEventsEnabled := true;
         Self.speedUpdate := true;
 
         if (Self.nextRT = nil) then
@@ -1016,7 +1016,7 @@ begin
       end else begin
         Self.AddTrainL(Self.prevRT.trainI);
         Self.slowingReady := false;
-        Self.houkEvEnabled := false;
+        Self.funcEventsEnabled := false;
         Self.speedUpdate := false;
       end;
     end;

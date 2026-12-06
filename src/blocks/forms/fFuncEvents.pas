@@ -1,19 +1,19 @@
-unit fHoukEvs;
+unit fFuncEvents;
 
 {
-  TF_HoukEvs je okno, ktere umoznuje definovat libovolne mnozstvi houkacich
-  udalosti ve smysl tridy THoukEv v libovolne poradi.
+  TF_FuncEvents je okno, ktere umoznuje definovat libovolne mnozstvi funkcnich
+  udalosti ve smyslu tridy TFuncEvevent v libovolnem poradi.
 }
 
 interface
 
 uses
   Windows, SysUtils, Variants, Classes, Graphics, Controls, Forms, Types,
-  Dialogs, ComCtrls, CloseTabSheet, Themes, houkEvent, Generics.Collections,
-  fhoukEv, Buttons, StdCtrls, UITypes, BlockTrack;
+  Dialogs, ComCtrls, CloseTabSheet, Themes, funcEvent, Generics.Collections,
+  fFuncEvent, Buttons, StdCtrls, UITypes, BlockTrack;
 
 type
-  TF_HoukEvs = class(TForm)
+  TF_FuncEvents = class(TForm)
     PC_Events: TPageControl;
     BB_Add: TBitBtn;
     procedure PC_EventsDragDrop(Sender, Source: TObject; X, Y: Integer);
@@ -27,7 +27,7 @@ type
   private
     FCloseButtonMouseDownTab: TCloseTabSheet;
     FCloseButtonShowPushed: Boolean;
-    Forms: TList<TF_HoukEv>;
+    Forms: TList<TF_FuncEvent>;
 
     procedure CloseAllTabs();
     procedure OnTabClose(Sender: TObject);
@@ -36,8 +36,8 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy(); override;
 
-    procedure FillFromHouks(evs: TList<THoukEv>; parentTrack: TBlkTrack);
-    function GetHoukEvs(): TObjectList<THoukEv>;
+    procedure FillFromFuncEvents(evs: TList<TFuncEvent>; parentTrack: TBlkTrack);
+    function GetFuncEventsList(): TObjectList<TFuncEvent>;
     function InputValid(): Boolean;
 
   end;
@@ -47,14 +47,14 @@ implementation
 {$R *.dfm}
 /// /////////////////////////////////////////////////////////////////////////////
 
-constructor TF_HoukEvs.Create(AOwner: TComponent);
+constructor TF_FuncEvents.Create(AOwner: TComponent);
 begin
   inherited;
 
-  Self.Forms := TList<TF_HoukEv>.Create();
+  Self.Forms := TList<TF_FuncEvent>.Create();
 end;
 
-destructor TF_HoukEvs.Destroy();
+destructor TF_FuncEvents.Destroy();
 begin
   Self.CloseAllTabs();
   Self.Forms.Free();
@@ -64,23 +64,20 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TF_HoukEvs.FillFromHouks(evs: TList<THoukEv>; parentTrack: TBlkTrack);
-var i: Integer;
-  form: TF_HoukEv;
-  ts: TCloseTabSheet;
+procedure TF_FuncEvents.FillFromFuncEvents(evs: TList<TFuncEvent>; parentTrack: TBlkTrack);
 begin
   Self.CloseAllTabs();
 
-  for i := 0 to evs.Count - 1 do
+  for var i: Integer := 0 to evs.Count - 1 do
   begin
-    ts := TCloseTabSheet.Create(Self.PC_Events);
+    var ts: TCloseTabSheet := TCloseTabSheet.Create(Self.PC_Events);
     ts.PageControl := Self.PC_Events;
     ts.Caption := IntToStr(i + 1);
     ts.OnClose := OnTabClose;
 
-    form := TF_HoukEv.Create(nil);
+    var form: TF_FuncEvent := TF_FuncEvent.Create(nil);
     form.Parent := ts;
-    form.FillFromHouk(evs[i], parentTrack);
+    form.FillFromFuncEvent(evs[i], parentTrack);
     form.Show();
 
     Self.Forms.Add(form);
@@ -89,45 +86,41 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function TF_HoukEvs.GetHoukEvs(): TObjectList<THoukEv>;
-var form: TF_HoukEv;
+function TF_FuncEvents.GetFuncEventsList(): TObjectList<TFuncEvent>;
 begin
-  Result := TObjectList<THoukEv>.Create();
-  for form in Self.Forms do
-    Result.Add(form.GetHoukEv());
+  Result := TObjectList<TFuncEvent>.Create();
+  for var form: TF_FuncEvent in Self.Forms do
+    Result.Add(form.GetFuncEvent());
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function TF_HoukEvs.InputValid(): Boolean;
-var form: TF_HoukEv;
+function TF_FuncEvents.InputValid(): Boolean;
 begin
-  for form in Self.Forms do
+  for var form: TF_FuncEvent in Self.Forms do
     if (not form.InputValid()) then
       Exit(false);
-  Result := true;
+  Result := True;
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TF_HoukEvs.PC_EventsDragDrop(Sender, Source: TObject; X, Y: Integer);
+procedure TF_FuncEvents.PC_EventsDragDrop(Sender, Source: TObject; X, Y: Integer);
 const
   TCM_GETITEMRECT = $130A;
-var
-  TabRect: TRect;
-  j: Integer;
-  tmp: TF_HoukEv;
 begin
   if (Sender is TPageControl) then
-    for j := 0 to TPageControl(Sender).PageCount - 1 do
+  begin
+    for var j: Integer := 0 to TPageControl(Sender).PageCount - 1 do
     begin
-      TPageControl(Sender).Perform(TCM_GETITEMRECT, j, LParam(@TabRect));
-      if (PtInRect(TabRect, Point(X, Y))) then
+      var tabRect: TRect;
+      TPageControl(Sender).Perform(TCM_GETITEMRECT, j, LParam(@tabRect));
+      if (PtInRect(tabRect, Point(X, Y))) then
       begin
         if TPageControl(Sender).ActivePage.PageIndex <> j then
         begin
           // vlozime okno na novou spravnou pozici
-          tmp := Self.Forms[TPageControl(Sender).ActivePageIndex];
+          var tmp: TF_FuncEvent := Self.Forms[TPageControl(Sender).ActivePageIndex];
           Self.Forms.Delete(TPageControl(Sender).ActivePageIndex);
           Self.Forms.Insert(j, tmp);
 
@@ -136,15 +129,16 @@ begin
         Exit();
       end;
     end;
+  end;
 end;
 
-procedure TF_HoukEvs.PC_EventsDragOver(Sender, Source: TObject; X, Y: Integer; State: TDragState; var Accept: Boolean);
+procedure TF_FuncEvents.PC_EventsDragOver(Sender, Source: TObject; X, Y: Integer; State: TDragState; var Accept: Boolean);
 begin
   if (Sender is TPageControl) then
     Accept := true;
 end;
 
-procedure TF_HoukEvs.PC_EventsDrawTab(Control: TCustomTabControl; TabIndex: Integer; const Rect: TRect;
+procedure TF_FuncEvents.PC_EventsDrawTab(Control: TCustomTabControl; TabIndex: Integer; const Rect: TRect;
   Active: Boolean);
 var
   CloseBtnSize: Integer;
@@ -212,7 +206,7 @@ begin
   end;
 end;
 
-procedure TF_HoukEvs.PC_EventsMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TF_FuncEvents.PC_EventsMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   i: Integer;
   PageControl: TPageControl;
@@ -239,7 +233,7 @@ begin
   PageControl.BeginDrag(false);
 end;
 
-procedure TF_HoukEvs.PC_EventsMouseLeave(Sender: TObject);
+procedure TF_FuncEvents.PC_EventsMouseLeave(Sender: TObject);
 var
   PageControl: TPageControl;
 begin
@@ -248,7 +242,7 @@ begin
   PageControl.Repaint;
 end;
 
-procedure TF_HoukEvs.PC_EventsMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+procedure TF_FuncEvents.PC_EventsMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   PageControl: TPageControl;
   Inside: Boolean;
@@ -267,7 +261,7 @@ begin
   end;
 end;
 
-procedure TF_HoukEvs.PC_EventsMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TF_FuncEvents.PC_EventsMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   PageControl: TPageControl;
 begin
@@ -286,7 +280,7 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TF_HoukEvs.OnTabClose(Sender: TObject);
+procedure TF_FuncEvents.OnTabClose(Sender: TObject);
 var i: Integer;
 begin
   for i := 0 to Self.PC_Events.PageCount - 1 do
@@ -302,30 +296,26 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TF_HoukEvs.CloseAllTabs();
-var i: Integer;
-  form: TF_HoukEv;
+procedure TF_FuncEvents.CloseAllTabs();
 begin
-  for form in Self.Forms do
+  for var form: TF_FuncEvent in Self.Forms do
     form.Free();
   Self.Forms.Clear();
 
-  for i := Self.PC_Events.PageCount - 1 downto 0 do
+  for var i: Integer := Self.PC_Events.PageCount - 1 downto 0 do
     Self.PC_Events.Pages[i].Free();
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TF_HoukEvs.BB_AddClick(Sender: TObject);
-var form: TF_HoukEv;
-  ts: TCloseTabSheet;
+procedure TF_FuncEvents.BB_AddClick(Sender: TObject);
 begin
-  ts := TCloseTabSheet.Create(Self.PC_Events);
+  var ts: TCloseTabSheet := TCloseTabSheet.Create(Self.PC_Events);
   ts.PageControl := Self.PC_Events;
   ts.Caption := IntToStr(Self.PC_Events.PageCount);
   ts.OnClose := OnTabClose;
 
-  form := TF_HoukEv.Create(nil);
+  var form: TF_FuncEvent := TF_FuncEvent.Create(nil);
   form.Parent := ts;
   form.ShowEmpty();
   form.Show();

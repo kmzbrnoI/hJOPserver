@@ -1,8 +1,8 @@
-object F_HoukEvsUsek: TF_HoukEvsUsek
+object F_FuncEventsTrack: TF_FuncEventsTrack
   Left = 0
   Top = 0
   BorderStyle = bsToolWindow
-  Caption = 'Houkac'#237' ud'#225'losti '#250'seku'
+  Caption = 'Funk'#269'n'#237' ud'#225'losti '#250'seku'
   ClientHeight = 369
   ClientWidth = 377
   Color = clBtnFace
@@ -16,16 +16,16 @@ object F_HoukEvsUsek: TF_HoukEvsUsek
   object Label1: TLabel
     Left = 8
     Top = 8
-    Width = 131
+    Width = 130
     Height = 13
-    Caption = 'Houkac'#237' ud'#225'losti lich'#253' sm'#283'r:'
+    Caption = 'Funk'#269'n'#237' ud'#225'losti lich'#253' sm'#283'r:'
   end
   object Label2: TLabel
     Left = 197
     Top = 8
-    Width = 133
+    Width = 132
     Height = 13
-    Caption = 'Houkac'#237' ud'#225'losti sud'#253' sm'#283'r:'
+    Caption = 'Funk'#269'n'#237' ud'#225'losti sud'#253' sm'#283'r:'
   end
   object B_Apply: TButton
     Left = 294
@@ -46,7 +46,7 @@ object F_HoukEvsUsek: TF_HoukEvsUsek
     TabOrder = 3
     OnClick = B_StornoClick
   end
-  object P_HoukL: TPanel
+  object P_FuncEventsL: TPanel
     Left = 8
     Top = 27
     Width = 172
@@ -54,7 +54,7 @@ object F_HoukEvsUsek: TF_HoukEvsUsek
     BevelOuter = bvNone
     TabOrder = 0
   end
-  object P_HoukS: TPanel
+  object P_FuncEventsS: TPanel
     Left = 197
     Top = 27
     Width = 172

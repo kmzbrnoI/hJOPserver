@@ -2,7 +2,7 @@
 
 {
   Okno TF_RREv umoznuje definovat udalost ve smyslu tridy TRREv (Railroad event).
-  Toto male okynko se pouziva napriklad pri definici houkacich udalosti,
+  Toto male okynko se pouziva napriklad pri definici funkcnich udalosti,
   zpomalovani a zastavovani pred navestidly, planovane vyuziti je take na
   zastavky.
 }

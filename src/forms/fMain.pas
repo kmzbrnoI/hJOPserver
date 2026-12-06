@@ -202,7 +202,7 @@ type
     MI_Stop: TMenuItem;
     A_PT_Start: TAction;
     A_PT_Stop: TAction;
-    MI_Block_Houk: TMenuItem;
+    MI_Block_FuncEvents: TMenuItem;
     MI_RCSs_Update: TMenuItem;
     TS_AB: TTabSheet;
     Panel4: TPanel;
@@ -420,7 +420,7 @@ type
     procedure A_PT_StopExecute(Sender: TObject);
     procedure LV_RCS0_StateCustomDrawItem(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState;
       var DefaultDraw: Boolean);
-    procedure MI_Block_HoukClick(Sender: TObject);
+    procedure MI_Block_FuncEventsClick(Sender: TObject);
     procedure MI_RCSs_UpdateClick(Sender: TObject);
     procedure B_AB_DeleteClick(Sender: TObject);
     procedure LV_ABChange(Sender: TObject; Item: TListItem; Change: TItemChange);
@@ -605,7 +605,7 @@ var
 
 implementation
 
-uses fTester, fModelTimeSet, fSplash, fHoukEvsUsek, DataJC, ownConvert,
+uses fTester, fModelTimeSet, fSplash, fFuncEventsTrack, DataJC, ownConvert,
   fAbout, version, fSystemInfo, fBlkTrack, fBlkTurnout, fAdminForm, Simulation,
   fRegulator, fBlkSummary, fSystemAutoStart, fBlkTrackState, GetSystems,
   RCSc, TechnologieJC, Config, fConsole, AreaDb, BlockDb, ownGuiUtils,
@@ -1962,7 +1962,7 @@ begin
 
   var blk := Blocks.GetBlkByIndex(Self.LV_Blocks.ItemIndex);
   Self.MI_Block_State.Enabled := (blk <> nil) and ((blk.typ = btTurnout) or (blk.typ = btTrack) or (blk.typ = btRT) or (blk.typ = btCrossing) or (blk.typ = btSignal) or (blk.typ = btRailway));
-  Self.MI_Block_Houk.Visible := (blk <> nil) and ((blk.typ = btTrack) or (blk.typ = btRT));
+  Self.MI_Block_FuncEvents.Visible := (blk <> nil) and ((blk.typ = btTrack) or (blk.typ = btRT));
 end;
 
 procedure TF_Main.PM_ResetVClick(Sender: TObject);
@@ -2958,7 +2958,7 @@ begin
   Self.Close();
 end;
 
-procedure TF_Main.MI_Block_HoukClick(Sender: TObject);
+procedure TF_Main.MI_Block_FuncEventsClick(Sender: TObject);
 begin
   if (Self.LV_Blocks.Selected = nil) then
     Exit();
@@ -2968,7 +2968,7 @@ begin
   if ((blk.typ <> btTrack) and (blk.typ <> btRT)) then
     Exit();
 
-  F_HoukEvsUsek.Open(TBlkTrack(blk));
+  F_FuncEventsTrack.Open(TBlkTrack(blk));
 end;
 
 procedure TF_Main.MI_Block_EditClick(Sender: TObject);

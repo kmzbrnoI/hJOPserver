@@ -499,8 +499,8 @@ begin
     else
       TUsettings.stop := nil;
 
-    settings.houkEvL := TBlkTrack(Self.block).GetSettings().houkEvL;
-    settings.houkEvS := TBlkTrack(Self.block).GetSettings().houkEvS;
+    settings.funcEventsL := TBlkTrack(Self.block).GetSettings().funcEventsL;
+    settings.funcEventsS := TBlkTrack(Self.block).GetSettings().funcEventsS;
 
     Self.block.SetSettings(TUsettings);
     (Self.block as TBlkTrack).SetSettings(settings);

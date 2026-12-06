@@ -4,7 +4,7 @@
 
 interface
 
-uses IniFiles, Block, Menus, AreaDb, SysUtils, Classes, Booster, houkEvent,
+uses IniFiles, Block, Menus, AreaDb, SysUtils, Classes, Booster, funcEvent,
   IdContext, Generics.Collections, JsonDataObjects, Area, Train,
   announcement, changeEvent, predvidanyOdjezd, RCSc, RCSsc;
 
@@ -22,8 +22,8 @@ type
     RCSAddrs: TRCSsAddrs;
     lengthCm: Cardinal; // in centimeters
     boosterId: string;
-    houkEvL: TObjectList<THoukEv>; // seznam houkacich udalosti pro lichy smer
-    houkEvS: TObjectList<THoukEv>; // seznam houkacich udalosti pro sudy smer
+    funcEventsL: TObjectList<TFuncEvent>; // seznam funkcnich udalosti pro lichy smer
+    funcEventsS: TObjectList<TFuncEvent>; // seznam funkcnich udalosti pro sudy smer
     maxTrains: Cardinal;
     jcReleaseZaver: TTime; // time to keep zaver after the end of train in path
   end;
@@ -58,7 +58,7 @@ type
     // pro reseni timeoutu jsou tyto 2 promenne
     trainLostTime: Integer;
     shortCircSenseTime: TDateTime; // cas, kdy ma dojit k detekci zkratu
-    currentHoukEv: Integer; // index aktualni houkaci udalosti
+    currentFuncEvent: Integer; // index aktualni funkcni udalosti
     neprofilJCcheck: TList<Integer>; // seznam id jizdnich cest, ktere na usek uvalily podminku neprofiloveho styku
     trains: TList<Integer>; // seznam vlaku na useku ve smeru L --> S
     psts: TList<TBlk>;
@@ -80,7 +80,7 @@ type
   const
     _def_track_state: TBlkTrackState = (occupied: disabled; occupiedOld: disabled; zaver: no; NUZ: false; jcEnd: no;
       note: ''; lockout: ''; trainPredict: - 1; shortCircuit: TBoosterSignal.undef; power: TBoosterSignal.undef;
-      DCC: false; trainMoving: - 1; slowingReady: false; trainLost: false; currentHoukEv: - 1; pathCancelZaverTimer: (running: False;));
+      DCC: false; trainMoving: - 1; slowingReady: false; trainLost: false; currentFuncEvent: - 1; pathCancelZaverTimer: (running: False;));
 
     _DEFAULT_MAX_TRAINS = 1;
     _MAX_PARTS = 4;
@@ -145,14 +145,14 @@ type
 
     procedure ORVylukaNull(Sender: TIdContext; success: Boolean);
 
-    procedure LoadHoukEventToList(list: TList<THoukEv>; ini_tech: TMemIniFile; section: string; prefix: string);
-    procedure CheckHoukEv();
+    procedure LoadFuncEventToList(list: TList<TFuncEvent>; ini_tech: TMemIniFile; section: string; prefix: string);
+    procedure CheckFuncEvents();
 
     procedure CheckPOdjChanged();
 
-    function GetHoukList(): TList<THoukEv>;
-    function GetHoukEvEnabled(): Boolean;
-    procedure SetHoukEvEnabled(state: Boolean);
+    function GetFuncEventsList(): TList<TFuncEvent>;
+    function GetFuncEventsEnabled(): Boolean;
+    procedure SetFuncEventsEnabled(state: Boolean);
 
     function GetAnnouncementTrain(trainLocalIndex: Integer): TAnnTrain;
 
@@ -284,7 +284,7 @@ type
 
     property trainMoving: Integer read m_state.trainMoving write SetTrainMoving;
     property slowingReady: Boolean read m_state.slowingReady write m_state.slowingReady;
-    property houkEvEnabled: Boolean read GetHoukEvEnabled write SetHoukEvEnabled;
+    property funcEventsEnabled: Boolean read GetFuncEventsEnabled write SetFuncEventsEnabled;
 
     // GUI:
 
@@ -327,8 +327,8 @@ begin
   Self.eventsOnFree := TChangeEvents.Create();
   Self.eventsOnZaverReleaseOrAB := TChangeEvents.Create();
 
-  Self.m_settings.houkEvL := TObjectList<THoukEv>.Create();
-  Self.m_settings.houkEvS := TObjectList<THoukEv>.Create();
+  Self.m_settings.funcEventsL := TObjectList<TFuncEvent>.Create();
+  Self.m_settings.funcEventsS := TObjectList<TFuncEvent>.Create();
 
   Self.m_settings.maxTrains := _DEFAULT_MAX_TRAINS;
 
@@ -341,11 +341,11 @@ end;
 
 destructor TBlkTrack.Destroy();
 begin
-  if (Assigned(Self.m_settings.houkEvL)) then
-    Self.m_settings.houkEvL.free();
+  if (Assigned(Self.m_settings.funcEventsL)) then
+    Self.m_settings.funcEventsL.free();
 
-  if (Assigned(Self.m_settings.houkEvS)) then
-    Self.m_settings.houkEvS.free();
+  if (Assigned(Self.m_settings.funcEventsS)) then
+    Self.m_settings.funcEventsS.free();
 
   Self.eventsOnOccupy.free();
   Self.eventsOnFree.free();
@@ -392,17 +392,17 @@ begin
         Log('Vlak ' + s + ' na bloku ' + Self.name + ' neexistuje, mažu vlak', llWarning, lsData);
     end;
 
-    // houkaci udalosti
+    // funkcni udalosti
     try
-      Self.LoadHoukEventToList(Self.m_settings.houkEvL, ini_tech, section, 'houkL');
+      Self.LoadFuncEventToList(Self.m_settings.funcEventsL, ini_tech, section, 'houkL');
     except
-      Log('Nepodařilo se načíst houkací události L bloku ' + Self.name, llWarning, lsData);
+      Log('Nepodařilo se načíst funkční události L bloku ' + Self.name, llWarning, lsData);
     end;
 
     try
-      Self.LoadHoukEventToList(Self.m_settings.houkEvS, ini_tech, section, 'houkS');
+      Self.LoadFuncEventToList(Self.m_settings.funcEventsS, ini_tech, section, 'houkS');
     except
-      Log('Nepodařilo se načíst houkací události S bloku ' + Self.name, llWarning, lsData);
+      Log('Nepodařilo se načíst funkční události S bloku ' + Self.name, llWarning, lsData);
     end;
   finally
     strs.free();
@@ -445,28 +445,28 @@ begin
   if (Self.m_settings.jcReleaseZaver <> 0) then
     ini_tech.WriteString(section, 'jcReleaseZaver', ownConvert.TimeToSecTenths(Self.m_settings.jcReleaseZaver));
 
-  if (Assigned(Self.m_settings.houkEvL)) then
+  if (Assigned(Self.m_settings.funcEventsL)) then
   begin
-    for var i: Integer := 0 to Self.m_settings.houkEvL.Count - 1 do
+    for var i: Integer := 0 to Self.m_settings.funcEventsL.Count - 1 do
     begin
       try
-        ini_tech.WriteString(section, 'houkL' + IntToStr(i), Self.m_settings.houkEvL[i].GetDefString());
+        ini_tech.WriteString(section, 'houkL' + IntToStr(i), Self.m_settings.funcEventsL[i].GetDefString());
       except
         on E: Exception do
-          AppEvents.LogException(E, 'Ukladani houkaci udalosti bloku ' + Self.name);
+          AppEvents.LogException(E, 'Ukladani funkcnich udalosti bloku ' + Self.name);
       end;
     end;
   end;
 
-  if (Assigned(Self.m_settings.houkEvS)) then
+  if (Assigned(Self.m_settings.funcEventsS)) then
   begin
-    for var i: Integer := 0 to Self.m_settings.houkEvS.Count - 1 do
+    for var i: Integer := 0 to Self.m_settings.funcEventsS.Count - 1 do
     begin
       try
-        ini_tech.WriteString(section, 'houkS' + IntToStr(i), Self.m_settings.houkEvS[i].GetDefString());
+        ini_tech.WriteString(section, 'houkS' + IntToStr(i), Self.m_settings.funcEventsS[i].GetDefString());
       except
         on E: Exception do
-          AppEvents.LogException(E, 'Ukladani houkaci udalosti bloku ' + Self.name);
+          AppEvents.LogException(E, 'Ukladani funkcnich udalosti bloku ' + Self.name);
       end;
     end;
   end;
@@ -533,7 +533,7 @@ begin
   Self.m_state.trainPredict := -1;
   Self.m_state.jcEnd := TZaver.no;
   Self.m_state.slowingReady := false;
-  Self.houkEvEnabled := false;
+  Self.funcEventsEnabled := false;
   Self.m_state.shortCircuit := TBoosterSignal.undef;
   Self.m_state.power := TBoosterSignal.undef;
   Self.m_state.DCC := false;
@@ -691,9 +691,9 @@ begin
     ((TrainDb.trains[Self.trains[Self.trainMoving]].wantedSpeed > 0) and (not TrainDb.trains[Self.trains[Self.trainMoving]].emergencyStopped)))) then
     Self.trainMoving := -1;
 
-  // pousteni houkani na houkaci udalosti
-  if (Self.m_state.currentHoukEv > -1) then
-    Self.CheckHoukEv();
+  // pousteni funkci na funkcni udalosti
+  if (Self.m_state.currentFuncEvent > -1) then
+    Self.CheckFuncEvents();
 
   // kontrola zmeny barev vlivem uplynuti casu predvidaneho odjezdu
   Self.CheckPOdjChanged();
@@ -927,11 +927,11 @@ end;
 
 procedure TBlkTrack.SetSettings(Data: TBlkTrackSettings);
 begin
-  if (Self.m_settings.houkEvL <> Data.houkEvL) then
-    Self.m_settings.houkEvL.free();
+  if (Self.m_settings.funcEventsL <> Data.funcEventsL) then
+    Self.m_settings.funcEventsL.free();
 
-  if (Self.m_settings.houkEvS <> Data.houkEvS) then
-    Self.m_settings.houkEvS.free();
+  if (Self.m_settings.funcEventsS <> Data.funcEventsS) then
+    Self.m_settings.funcEventsS.free();
 
   if (Self.m_settings.RCSAddrs <> Data.RCSAddrs) then
     Self.m_settings.RCSAddrs.free();
@@ -2019,7 +2019,7 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TBlkTrack.LoadHoukEventToList(list: TList<THoukEv>; ini_tech: TMemIniFile; section: string; prefix: string);
+procedure TBlkTrack.LoadFuncEventToList(list: TList<TFuncEvent>; ini_tech: TMemIniFile; section: string; prefix: string);
 begin
   try
     var i: Integer := 0;
@@ -2028,9 +2028,9 @@ begin
     while (data <> '') do
     begin
       try
-        list.Add(THoukEv.Create(data));
+        list.Add(TFuncEvent.Create(data));
       except
-        Log('Nepodarilo se nacist houkaci udalost ' + Data + ' bloku ' + Self.name, llError);
+        Log('Nepodarilo se nacist funkcni udalost ' + Data + ' bloku ' + Self.name, llError);
         Exit();
       end;
 
@@ -2044,83 +2044,83 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-procedure TBlkTrack.CheckHoukEv();
+procedure TBlkTrack.CheckFuncEvents();
 begin
-  if (Self.m_state.currentHoukEv < 0) then
+  if (Self.m_state.currentFuncEvent < 0) then
     Exit();
 
   if (not Self.IsTrain()) then
   begin
-    Self.houkEvEnabled := false;
+    Self.funcEventsEnabled := false;
     Exit();
   end;
 
-  var list: TList<THoukEv> := Self.GetHoukList();
+  var list: TList<TFuncEvent> := Self.GetFuncEventsList();
   if (list = nil) then
   begin
-    Self.houkEvEnabled := false;
+    Self.funcEventsEnabled := false;
     Exit();
   end;
 
-  if (Self.m_state.currentHoukEv >= list.Count) then
+  if (Self.m_state.currentFuncEvent >= list.Count) then
   begin
-    Self.houkEvEnabled := false;
+    Self.funcEventsEnabled := false;
     Exit();
   end;
 
   // kontrola udalosti
-  if (list[Self.m_state.currentHoukEv].CheckTriggerred(Self)) then
+  if (list[Self.m_state.currentFuncEvent].CheckTriggerred(Self)) then
   begin
     // udalost aktivovana, zpracovana a automaticky odregistrovana -> presun na dalsi udalost
-    Inc(Self.m_state.currentHoukEv);
-    if (Self.m_state.currentHoukEv >= list.Count) then
-      Self.houkEvEnabled := false
+    Inc(Self.m_state.currentFuncEvent);
+    if (Self.m_state.currentFuncEvent >= list.Count) then
+      Self.funcEventsEnabled := false
     else
-      list[Self.m_state.currentHoukEv].Register(Self.trainL.index);
+      list[Self.m_state.currentFuncEvent].Register(Self.trainL.index);
   end;
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function TBlkTrack.GetHoukEvEnabled(): Boolean;
+function TBlkTrack.GetFuncEventsEnabled(): Boolean;
 begin
-  Result := (Self.m_state.currentHoukEv > -1);
+  Result := (Self.m_state.currentFuncEvent > -1);
 end;
 
-procedure TBlkTrack.SetHoukEvEnabled(state: Boolean);
+procedure TBlkTrack.SetFuncEventsEnabled(state: Boolean);
 begin
   if (state) then
   begin
     if (not Self.IsTrain()) then
       Exit();
-    if (Self.GetHoukList().Count = 0) then
+    if (Self.GetFuncEventsList().Count = 0) then
       Exit();
 
-    // aktivace prvni houkaci udalosti
-    Self.m_state.currentHoukEv := 0;
-    Self.GetHoukList()[0].Register(Self.trainL.index);
+    // aktivace prvni funkcni udalosti
+    Self.m_state.currentFuncEvent := 0;
+    Self.GetFuncEventsList()[0].Register(Self.trainL.index);
   end else begin
-    Self.m_state.currentHoukEv := -1;
+    Self.m_state.currentFuncEvent := -1;
 
-    for var houkEv: THoukEv in Self.m_settings.houkEvL do
-      houkEv.Unregister();
+    for var funcEvent: TFuncEvent in Self.m_settings.funcEventsL do
+      funcEvent.Unregister();
 
-    for var houkEv: THoukEv in Self.m_settings.houkEvS do
-      houkEv.Unregister();
+    for var funcEvent: TFuncEvent in Self.m_settings.funcEventsS do
+      funcEvent.Unregister();
   end;
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function TBlkTrack.GetHoukList(): TList<THoukEv>;
+function TBlkTrack.GetFuncEventsList(): TList<TFuncEvent>;
 begin
   if (not Self.IsTrain()) then
     Exit(nil);
 
   if (Self.trainL.direction = TRVSite.odd) then
-    Result := Self.m_settings.houkEvL
+    Result := Self.m_settings.funcEventsL
   else
-    Result := Self.m_settings.houkEvS;
+    Result := Self.m_settings.funcEventsS;
 end;
 
 /// /////////////////////////////////////////////////////////////////////////////
@@ -2299,7 +2299,7 @@ begin
   Self.m_state.trains.Clear();
   Self.m_state.trainMoving := -1;
   Self.m_state.slowingReady := false;
-  Self.houkEvEnabled := false;
+  Self.funcEventsEnabled := false;
   Self.Change();
 end;
 
@@ -2326,7 +2326,7 @@ begin
   if (not Self.IsTrain()) then
   begin
     Self.m_state.slowingReady := false;
-    Self.houkEvEnabled := false;
+    Self.funcEventsEnabled := false;
   end;
 end;
 

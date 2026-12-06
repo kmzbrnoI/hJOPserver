@@ -228,7 +228,7 @@ type
     procedure RemoveToken(token: string);
     procedure UpdateTokenTimeout(); // aktualizace vyprseni platnosti tokenu, melo by byt volano periodicky
 
-    function CanPlayHouk(sound: string): Boolean; // vraci true pokud je povoleno prehravani zvuku
+    function CanPlayFunc(sound: string): Boolean; // vraci true pokud je povoleno prehravani zvuku
     procedure CheckRelease();
     procedure RecordUseNow();
     function NiceName(): string;
@@ -1158,7 +1158,7 @@ end;
 
 /// /////////////////////////////////////////////////////////////////////////////
 
-function TRV.CanPlayHouk(sound: string): Boolean;
+function TRV.CanPlayFunc(sound: string): Boolean;
 begin
   Result := ((Self.state.regulators.Count = 0) and (not Self.stolen) and
     ((not Self.funcDict.ContainsKey(GlobalConfig.vehicles.soundOnOffFuncName)) or (Self.state.functions[Self.funcDict[GlobalConfig.vehicles.soundOnOffFuncName]])) and

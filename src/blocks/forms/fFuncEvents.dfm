@@ -1,4 +1,4 @@
-object F_HoukEvs: TF_HoukEvs
+object F_FuncEvents: TF_FuncEvents
   Left = 0
   Top = 0
   Align = alClient

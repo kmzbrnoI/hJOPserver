@@ -2612,7 +2612,7 @@ begin
   trackNext.slowingReady := If Self.destroyBlock = 0 then True else trackActual.slowingReady;
   trackNext.AddTrainL(train);
   train.front := trackNext;
-  trackNext.houkEvEnabled := true;
+  trackNext.funcEventsEnabled := true;
   Self.Log('Predan vlak ' + trackNext.Train.name + ' z bloku ' + trackActual.name + ' do bloku ' + trackNext.name, llInfo);
 
   Self.CheckLoopBlock(trackNext);
